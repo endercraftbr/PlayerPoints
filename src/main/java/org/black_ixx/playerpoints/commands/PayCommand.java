@@ -79,8 +79,8 @@ public class PayCommand extends BasePointsCommand {
                 .descriptionKey("command-pay-description")
                 .permission("playerpoints.pay")
                 .arguments(ArgumentsDefinition.builder()
-                        .required("target", new StringSuggestingArgumentHandler(PointsUtils::getPlayerTabComplete))
-                        .required("amount", ArgumentHandlers.INTEGER)
+                        .required("jogador", new StringSuggestingArgumentHandler(PointsUtils::getPlayerTabComplete))
+                        .required("valor", ArgumentHandlers.INTEGER)
                         .build())
                 .playerOnly()
                 .build();

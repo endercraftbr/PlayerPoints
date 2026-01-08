@@ -51,7 +51,7 @@ public class BaseCommand extends PrimaryCommand {
     @Override
     protected CommandInfo createCommandInfo() {
         return CommandInfo.builder("points")
-                .aliases("p")
+                .aliases("cash", "endergold", "eg")
                 .permission("playerpoints.basecommand")
                 .arguments(ArgumentsDefinition.builder()
                         .optionalSub(
