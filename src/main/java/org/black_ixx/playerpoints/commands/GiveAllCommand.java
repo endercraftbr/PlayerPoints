@@ -54,7 +54,7 @@ public class GiveAllCommand extends BasePointsCommand {
                 .descriptionKey("command-giveall-description")
                 .permission("playerpoints.giveall")
                 .arguments(ArgumentsDefinition.builder()
-                        .required("amount", ArgumentHandlers.INTEGER)
+                        .required("valor", ArgumentHandlers.INTEGER)
                         .optional("*", ArgumentHandlers.forValues(String.class, "*"))
                         .optional("-s", ArgumentHandlers.forValues(String.class, "-s"))
                         .build())

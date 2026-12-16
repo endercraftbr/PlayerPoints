@@ -58,8 +58,8 @@ public class GiveCommand extends BasePointsCommand {
                 .descriptionKey("command-give-description")
                 .permission("playerpoints.give")
                 .arguments(ArgumentsDefinition.builder()
-                        .required("target", new StringSuggestingArgumentHandler(PointsUtils::getPlayerTabComplete))
-                        .required("amount", ArgumentHandlers.INTEGER)
+                        .required("jogador", new StringSuggestingArgumentHandler(PointsUtils::getPlayerTabComplete))
+                        .required("valor", ArgumentHandlers.INTEGER)
                         .optional("-s", ArgumentHandlers.forValues(String.class, "-s"))
                         .build())
                 .build();
