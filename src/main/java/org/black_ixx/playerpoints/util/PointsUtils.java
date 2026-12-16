@@ -7,31 +7,35 @@ import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.black_ixx.playerpoints.PlayerPoints;
+import org.black_ixx.playerpoints.config.SettingKey;
 import org.black_ixx.playerpoints.manager.DataManager;
 import org.black_ixx.playerpoints.manager.LocaleManager;
 import org.black_ixx.playerpoints.models.Tuple;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.MetadataValue;
-import org.bukkit.util.StringUtil;
 
 public final class PointsUtils {
 
     private static NumberFormat formatter = NumberFormat.getInstance();
     private static String decimal;
-    private static final NavigableMap<Long, String> suffixes = new TreeMap<>();
+    private static final NavigableMap<Long, String> SUFFIXES = new TreeMap<>();
+    private static final UUID CONSOLE_UUID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
     /**
      * Formats a number from 1100 to 1,100
@@ -58,7 +62,7 @@ public final class PointsUtils {
 
     /**
      * Formats a number from 1100 to 1.1k
-     * Adapted from <a>https://stackoverflow.com/questions/4753251/how-to-go-about-formatting-1200-to-1-2k-in-java</a>
+     * Adapted from <a href="https://stackoverflow.com/questions/4753251/how-to-go-about-formatting-1200-to-1-2k-in-java"></a>
      *
      * @param points The points value to format
      * @return The formatted shorthand value
@@ -68,7 +72,7 @@ public final class PointsUtils {
         if (points < 0) return "-" + formatPointsShorthand(-points);
         if (points < 1000) return Long.toString(points);
 
-        Map.Entry<Long, String> entry = suffixes.floorEntry(points);
+        Map.Entry<Long, String> entry = SUFFIXES.floorEntry(points);
         Long divideBy = entry.getKey();
         String suffix = entry.getValue();
 
@@ -92,10 +96,10 @@ public final class PointsUtils {
             formatter = null;
         }
 
-        suffixes.clear();
-        suffixes.put(1_000L, localeManager.getLocaleMessage("number-abbreviation-thousands"));
-        suffixes.put(1_000_000L, localeManager.getLocaleMessage("number-abbreviation-millions"));
-        suffixes.put(1_000_000_000L, localeManager.getLocaleMessage("number-abbreviation-billions"));
+        SUFFIXES.clear();
+        SUFFIXES.put(1_000L, localeManager.getLocaleMessage("number-abbreviation-thousands"));
+        SUFFIXES.put(1_000_000L, localeManager.getLocaleMessage("number-abbreviation-millions"));
+        SUFFIXES.put(1_000_000_000L, localeManager.getLocaleMessage("number-abbreviation-billions"));
         decimal = localeManager.getLocaleMessage("currency-decimal");
     }
 
@@ -143,7 +147,7 @@ public final class PointsUtils {
      * @return a tuple of the player's UUID and name, or null if not found
      */
     public static Tuple<UUID, String> getPlayerByName(String name) {
-        Player player = Bukkit.getPlayer(name);
+        Player player = Bukkit.getPlayerExact(name);
         if (player != null)
             return new Tuple<>(player.getUniqueId(), player.getName());
 
@@ -158,19 +162,39 @@ public final class PointsUtils {
         return null;
     }
 
-    /**
-     * @return a list of online players excluding vanished players
-     */
+    public static List<String> getPlayerTabCompleteWithoutSelf(CommandContext context) {
+        return getPlayerTabComplete(context, true);
+    }
+
     public static List<String> getPlayerTabComplete(CommandContext context) {
-        return Bukkit.getOnlinePlayers().stream()
+        return getPlayerTabComplete(context, false);
+    }
+
+    /**
+     * @return a list of all accounts + online players excluding vanished players
+     */
+    private static List<String> getPlayerTabComplete(CommandContext context, boolean hideSelf) {
+        Set<String> usernames = Bukkit.getOnlinePlayers().stream()
                 .filter(PointsUtils::isVisible)
-                .filter(x -> !Objects.equals(x, context.getSender()))
+                .filter(x -> !hideSelf || !Objects.equals(x, context.getSender()))
                 .map(Player::getName)
-                .collect(Collectors.toList());
+                .collect(Collectors.toCollection(HashSet::new));
+
+        usernames.addAll(context.getRosePlugin().getManager(DataManager.class).getAllAccountNames());
+
+        return new ArrayList<>(usernames);
     }
 
     public static boolean isVisible(Player player) {
         return player.getMetadata("vanished").stream().noneMatch(MetadataValue::asBoolean);
+    }
+
+    public static UUID getSenderUUID(CommandSender sender) {
+        if (sender instanceof Entity) {
+            return ((Entity) sender).getUniqueId();
+        } else {
+            return CONSOLE_UUID;
+        }
     }
 
 }

@@ -15,6 +15,7 @@ no-permission: '&cKamu tidak punya izin untuk itu!'
 only-player: '&cPerintah ini hanya dapat dijalankan oleh pemain.'
 invalid-amount: '&cJumlah harus berupa bilangan bulat positif.'
 unknown-player: '&cPemain tidak dapat ditemukan: &b%player%'
+unknown-account: '&cAkun tidak dapat ditemukan: &b%account%'
 unknown-command: '&cPerintah tidak diketahui: &b%input%'
 invalid-argument: '&cInvalid argument: %message%.'
 command-usage: '&cPenggunaan: &b/%cmd% %args%'
@@ -60,6 +61,7 @@ command-pay-self: '&cKamu tidak dapat membayar diri sendiri!'
 command-pay-sent: '&aKamu membayar &b%player% %amount% &a%currency%.'
 command-pay-received: '&eKamu dibayar &b%amount% &e%currency% oleh &b%player%&e.'
 command-pay-lacking-funds: '&cKamu tidak punya %currency% yang cukup untuk itu.'
+command-pay-minimum-amount: '&cJumlah minimum yang dapat Anda bayarkan adalah &b%amount% &c%currency%.'
 
 # Set Command
 command-set-description: 'Atur poin pemain'
@@ -101,9 +103,22 @@ command-import-warning: '&cCatatan: Operasi ini akan menghapus semua data dari b
 # Convert Command
 command-convert-description: 'Memuat data mata uang dari plugin lain'
 command-convert-invalid: '&b%plugin% &cbukan nama plugin mata uang yang dapat dikonversi.'
+command-convert-invalid-currency: '&b%currency% &bbukan merupakan mata uang konversi yang valid.'
+command-convert-currency-required: '&cAnda harus menentukan mata uang yang akan dikonversi untuk plugin ini.'
 command-convert-success: '&aData mata uang dari &b%plugin% &asedang dikonversi.'
 command-convert-failure: '&cTerjadi kesalahan saat mencoba mengonversi data. Silakan cek konsolmu dan laporkan kesalahan apa pun ke pembuat plugin PlayerPoints.'
 command-convert-warning: '&cCatatan: operasi ini akan menghapus semua data dari basis data yang aktif dan menggantinya dengan data dari &b%plugin%&c. &cJika kamu benar-benar yakin tentang hal ini, gunakan &b/points convert %plugin% confirm&c.'
+command-convert-warning-currency: '&cCatatan: operasi ini akan menghapus semua data dari basis data yang aktif dan menggantinya dengan data dari &b%plugin%&c. &cJika kamu benar-benar yakin tentang hal ini, gunakan &b/points convert %plugin% %currency% confirm&c.'
+
+# Account Command
+command-account-description: 'Mengelola pembuatan dan penghapusan akun'
+command-account-create-success: '&aBerhasil membuat akun: &b%account%'
+command-account-create-exists: '&cGagal membuat akun. Akun bernama &b%account% &csudah ada.'
+command-account-create-name-invalid: '&cGagal membuat akun. Nama akun harus terdiri dari 3-16 karakter dan hanya boleh terdiri dari huruf, angka, dan garis bawah.'
+command-account-create-warning: '&cPerhatian: Operasi ini akan membuat akun non-pemain yang disebut &b%account%&c. Jika Anda benar-benar yakin tentang hal ini, gunakan &b/points account create %account% confirm&c.'
+command-account-delete-success: '&aAkun berhasil dihapus.'
+command-account-delete-does-not-exist: '&cGagal menghapus akun. Akun bernama &b%account% &ctidak ada.'
+command-account-delete-warning: '&cPerhatian: Operasi ini akan menghapus semua data akun untuk akun &b%account%&c. Jika Anda benar-benar yakin akan hal ini, gunakan &b/points account delete %account% confirm&c.'
 
 # Import Legacy Command
 command-importlegacy-description: 'Impor tabel lama'

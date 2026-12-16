@@ -9,9 +9,7 @@ import dev.rosewood.rosegarden.utils.StringPlaceholders;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.black_ixx.playerpoints.commands.arguments.StringSuggestingArgumentHandler;
 import org.black_ixx.playerpoints.util.PointsUtils;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 
 public class TakeCommand extends BasePointsCommand {
 
@@ -24,7 +22,11 @@ public class TakeCommand extends BasePointsCommand {
         PointsUtils.getPlayerByName(target, player -> {
             CommandSender sender = context.getSender();
             if (player == null) {
-                this.localeManager.sendCommandMessage(sender, "unknown-player", StringPlaceholders.of("player", target));
+                if (target.startsWith("*")) {
+                    this.localeManager.sendCommandMessage(sender, "unknown-account", StringPlaceholders.of("account", target));
+                } else {
+                    this.localeManager.sendCommandMessage(sender, "unknown-player", StringPlaceholders.of("player", target));
+                }
                 return;
             }
 
@@ -34,7 +36,7 @@ public class TakeCommand extends BasePointsCommand {
             }
 
             // Try to take points from the player
-            if (this.api.take(player.getFirst(), amount) && silentFlag == null) {
+            if (this.api.take(player.getFirst(), PointsUtils.getSenderUUID(sender), amount) && silentFlag == null) {
                 this.localeManager.sendCommandMessage(sender, "command-take-success", StringPlaceholders.builder("player", player.getSecond())
                         .add("currency", this.localeManager.getCurrencyName(amount))
                         .add("amount", PointsUtils.formatPoints(amount))

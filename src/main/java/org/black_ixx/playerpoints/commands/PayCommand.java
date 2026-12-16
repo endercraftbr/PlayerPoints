@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.black_ixx.playerpoints.commands.arguments.StringSuggestingArgumentHandler;
+import org.black_ixx.playerpoints.config.SettingKey;
 import org.black_ixx.playerpoints.util.PointsUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -38,7 +39,11 @@ public class PayCommand extends BasePointsCommand {
 
         PointsUtils.getPlayerByName(targetName, target -> {
             if (target == null) {
-                this.localeManager.sendCommandMessage(player, "unknown-player", StringPlaceholders.of("player", targetName));
+                if (targetName.startsWith("*")) {
+                    this.localeManager.sendCommandMessage(player, "unknown-account", StringPlaceholders.of("account", targetName));
+                } else {
+                    this.localeManager.sendCommandMessage(player, "unknown-player", StringPlaceholders.of("player", targetName));
+                }
                 return;
             }
 
@@ -49,6 +54,12 @@ public class PayCommand extends BasePointsCommand {
 
             if (amount <= 0) {
                 this.localeManager.sendCommandMessage(player, "invalid-amount");
+                return;
+            }
+
+            int minAmount = SettingKey.MINIMUM_PAY_AMOUNT.get();
+            if (amount < minAmount) {
+                this.localeManager.sendCommandMessage(player, "command-pay-minimum-amount", StringPlaceholders.of("amount", PointsUtils.formatPoints(minAmount), "currency", this.localeManager.getCurrencyName(minAmount)));
                 return;
             }
 
@@ -79,8 +90,13 @@ public class PayCommand extends BasePointsCommand {
                 .descriptionKey("command-pay-description")
                 .permission("playerpoints.pay")
                 .arguments(ArgumentsDefinition.builder()
+<<<<<<< HEAD
                         .required("jogador", new StringSuggestingArgumentHandler(PointsUtils::getPlayerTabComplete))
                         .required("valor", ArgumentHandlers.INTEGER)
+=======
+                        .required("target", new StringSuggestingArgumentHandler(PointsUtils::getPlayerTabCompleteWithoutSelf))
+                        .required("amount", ArgumentHandlers.INTEGER)
+>>>>>>> 7ea83b47e629cc07d0eca2554304abdcb202f430
                         .build())
                 .playerOnly()
                 .build();
